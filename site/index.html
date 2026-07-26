@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PROVENANCE — Private Estate Atelier for Sellers</title>
+<meta name="description" content="PROVENANCE is a private estate atelier. We represent a small number of exceptional homes each year and author the story that commands their true price.">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body class="is-loading">
+
+<!-- grain + vignette overlays -->
+<div class="grain" aria-hidden="true"></div>
+<div class="edge-vignette" aria-hidden="true"></div>
+
+<!-- custom cursor -->
+<div class="cursor" aria-hidden="true"><div class="cursor__dot"></div><div class="cursor__ring"></div><span class="cursor__label"></span></div>
+
+<!-- scroll progress rail -->
+<div class="rail" aria-hidden="true">
+  <span class="rail__pct" id="railPct">00</span>
+  <div class="rail__track"><i id="railFill"></i></div>
+  <span class="rail__sec" id="railSec">Atelier</span>
+</div>
+
+<!-- preloader -->
+<div class="preloader" id="preloader" aria-hidden="true">
+  <div class="preloader__inner">
+    <div class="preloader__mark">
+      <svg viewBox="0 0 100 100" class="seal"><circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="0.6"/><path class="seal__p" d="M38 30 L38 72 M38 30 L57 30 Q68 30 68 42 Q68 54 57 54 L38 54" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="preloader__word"><span>P</span><span>R</span><span>O</span><span>V</span><span>E</span><span>N</span><span>A</span><span>N</span><span>C</span><span>E</span></div>
+    <div class="preloader__meta"><span class="preloader__tag">Private Estate Atelier</span><span class="preloader__count" id="count">00</span></div>
+    <div class="preloader__bar"><i id="bar"></i></div>
+  </div>
+</div>
+
+<!-- navigation -->
+<header class="nav" id="nav">
+  <a class="nav__brand" href="#top" data-cursor="home" aria-label="PROVENANCE home">
+    <svg viewBox="0 0 100 100" class="nav__seal"><circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M38 30 L38 72 M38 30 L57 30 Q68 30 68 42 Q68 54 57 54 L38 54" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+    <span class="nav__word">Provenance</span>
+  </a>
+  <nav class="nav__links" aria-label="Primary">
+    <a href="#manifesto" data-n="01">Atelier</a>
+    <a href="#method" data-n="02">The Method</a>
+    <a href="#collection" data-n="03">Collection</a>
+    <a href="#results" data-n="04">Results</a>
+  </nav>
+  <a href="#enquire" class="nav__cta magnetic" data-cursor="enquire"><span>Request a Valuation</span></a>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="hero">
+    <canvas class="hero__gl" id="heroGl" aria-hidden="true"></canvas>
+    <div class="hero__scrim" aria-hidden="true"></div>
+
+    <div class="hero__frame">
+      <span class="hero__corner tl">N 34.0736° · W 118.4004°</span>
+      <span class="hero__corner tr">Est. MMXVI</span>
+      <span class="hero__corner bl">For Sellers Only</span>
+      <span class="hero__corner br">Los Angeles · Aspen · Paris</span>
+    </div>
+
+    <div class="hero__content">
+      <p class="overline reveal-up">Private Estate Atelier — By Appointment</p>
+      <h1 class="hero__title">
+        <span class="line"><span class="w">The&nbsp;art</span> <span class="w">of&nbsp;the</span></span>
+        <span class="line"><em class="w">final</em> <span class="w">sale.</span></span>
+      </h1>
+      <p class="hero__lede reveal-up">We represent a small number of exceptional homes each year — and author the
+        story, the light and the single buyer that command their <span class="u">true price</span>.</p>
+      <div class="hero__actions reveal-up">
+        <a href="#enquire" class="btn btn--gold magnetic" data-cursor="enquire"><span>Begin a private valuation</span></a>
+        <a href="#collection" class="btn btn--ghost magnetic" data-cursor="view"><span>View the collection</span></a>
+      </div>
+    </div>
+
+    <a href="#manifesto" class="hero__scroll" data-cursor="scroll" aria-label="Scroll">
+      <span>Scroll</span><i></i>
+    </a>
+    <div class="hero__ticker" aria-hidden="true">
+      <div class="ticker__track">
+        <span>Sold above guide — every residence, 2023–2025 &nbsp;✦&nbsp;</span>
+        <span>Private list of 1,400 principals &nbsp;✦&nbsp;</span>
+        <span>Represented $2.3B in placements &nbsp;✦&nbsp;</span>
+        <span>Sold above guide — every residence, 2023–2025 &nbsp;✦&nbsp;</span>
+        <span>Private list of 1,400 principals &nbsp;✦&nbsp;</span>
+        <span>Represented $2.3B in placements &nbsp;✦&nbsp;</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MANIFESTO ============ -->
+  <section class="manifesto" id="manifesto">
+    <div class="section-index"><span>01</span><span>The Atelier</span></div>
+    <p class="manifesto__eyebrow reveal-up">Why a seller comes to us</p>
+    <h2 class="manifesto__statement">
+      <span class="ln"><span class="i">Anyone can <em>list</em> a house.</span></span>
+      <span class="ln"><span class="i">We compose its <span class="gold">provenance</span> —</span></span>
+      <span class="ln"><span class="i">its story, its staging, and the</span></span>
+      <span class="ln"><span class="i">one buyer who pays for permanence.</span></span>
+    </h2>
+    <div class="manifesto__grid">
+      <p class="reveal-up">A residence is never only square footage. It is a story a certain kind of person has been waiting
+        to step into. Our practice begins where the market ends — with the history of the house, the intent
+        of its next owner, and the theatre required to introduce the two.</p>
+      <p class="reveal-up">We take on fewer than a dozen mandates a year. Each is prepared like a private exhibition and
+        released, most often, before it ever reaches the open market.</p>
+    </div>
+  </section>
+
+  <div class="rule reveal-up"><span>The Practice</span><i>✦</i><span>Est. MMXVI</span></div>
+
+  <!-- ============ RESULTS / STATS ============ -->
+  <section class="results" id="results">
+    <div class="section-index"><span>04</span><span>The Record</span></div>
+    <div class="results__head">
+      <h2 class="results__title reveal-up">Numbers a seller<br>can hold.</h2>
+      <p class="results__note reveal-up">A five-year account of the mandates entrusted to the atelier. Independently verified;
+        available in full on request.</p>
+    </div>
+    <div class="stats">
+      <figure class="stat"><div class="stat__num" data-count="18.4" data-suffix="%" data-dp="1">0</div>
+        <figcaption>Average achieved <em>over</em> guide price</figcaption></figure>
+      <figure class="stat"><div class="stat__num" data-prefix="$" data-count="2.3" data-suffix="B" data-dp="1">0</div>
+        <figcaption>In private residences placed since 2016</figcaption></figure>
+      <figure class="stat"><div class="stat__num" data-count="1" data-suffix=" : 3">0</div>
+        <figcaption>Sold privately, before the open market</figcaption></figure>
+      <figure class="stat"><div class="stat__num" data-count="41" data-suffix="d">0</div>
+        <figcaption>Median days from mandate to signed contract</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- ============ THE METHOD ============ -->
+  <section class="method" id="method">
+    <div class="section-index"><span>02</span><span>The Method</span></div>
+    <div class="method__head">
+      <p class="overline reveal-up">Five movements</p>
+      <h2 class="method__title reveal-up">How a home becomes<br>a <em>record price.</em></h2>
+    </div>
+
+    <div class="chapters">
+      <article class="chapter" data-img="estate-obsidian">
+        <div class="chapter__no">I<span class="of">01 / 05</span></div>
+        <div class="chapter__body">
+          <span class="chapter__kicker">Weeks 1–2 · The Research</span>
+          <h3>Provenance</h3>
+          <p>Before a single photograph is taken, we trace the house — who drew it, who lived in it, what light it
+            was built to catch. That story becomes the spine of everything that follows.</p>
+          <span class="chapter__tag">Research · Narrative · Positioning</span>
+        </div>
+        <div class="chapter__media"><img src="assets/img/estate-obsidian.webp" alt="Obsidian marble study" loading="lazy" width="1400" height="1750"></div>
+      </article>
+
+      <article class="chapter" data-img="estate-silk">
+        <div class="chapter__no">II<span class="of">02 / 05</span></div>
+        <div class="chapter__body">
+          <span class="chapter__kicker">Weeks 2–4 · The Staging</span>
+          <h3>The Set</h3>
+          <p>We dress the residence as a film set, lit for a single, unforgettable frame. Furniture, scent, sound and
+            the hour of the shoot are all directed. Nothing is left to the eye's accident.</p>
+          <span class="chapter__tag">Staging · Cinematography · Art Direction</span>
+        </div>
+        <div class="chapter__media"><img src="assets/img/estate-silk.webp" alt="Bordeaux silk study" loading="lazy" width="1400" height="1750"></div>
+      </article>
+
+      <article class="chapter" data-img="estate-topo">
+        <div class="chapter__no">III<span class="of">03 / 05</span></div>
+        <div class="chapter__body">
+          <span class="chapter__kicker">Week 4 · The Whisper</span>
+          <h3>The Private List</h3>
+          <p>It meets our collectors before it meets the market — a hand-built list of fourteen hundred principals,
+            family offices and advisors who move quietly and decisively.</p>
+          <span class="chapter__tag">Off-market · Discretion · Placement</span>
+        </div>
+        <div class="chapter__media"><img src="assets/img/estate-topo.webp" alt="Estate contour study" loading="lazy" width="1400" height="1750"></div>
+      </article>
+
+      <article class="chapter" data-img="estate-gold">
+        <div class="chapter__no">IV<span class="of">04 / 05</span></div>
+        <div class="chapter__body">
+          <span class="chapter__kicker">Week 5 · The Debut</span>
+          <h3>The Reveal</h3>
+          <p>A choreographed debut — a private viewing, a considered release, a sense of occasion that makes the
+            right buyer feel they are being let in, not sold to.</p>
+          <span class="chapter__tag">Debut · Demand · Tension</span>
+        </div>
+        <div class="chapter__media"><img src="assets/img/estate-gold.webp" alt="Molten gold study" loading="lazy" width="1400" height="1750"></div>
+      </article>
+
+      <article class="chapter" data-img="estate-travertine">
+        <div class="chapter__no">V<span class="of">05 / 05</span></div>
+        <div class="chapter__body">
+          <span class="chapter__kicker">Weeks 5–7 · The Close</span>
+          <h3>The Record</h3>
+          <p>We negotiate to the number that becomes the street's new ceiling — then close it, cleanly, on the
+            terms that protect you long after the keys change hands.</p>
+          <span class="chapter__tag">Negotiation · Close · Legacy</span>
+        </div>
+        <div class="chapter__media"><img src="assets/img/estate-travertine.webp" alt="Warm travertine study" loading="lazy" width="1400" height="1750"></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ THE FILM ============ -->
+  <section class="film" id="film">
+    <video class="film__video" id="filmVideo" autoplay muted loop playsinline preload="none" poster="assets/img/film-poster.jpg">
+      <source src="assets/video/hero-film.webm" type="video/webm">
+    </video>
+    <div class="film__scrim" aria-hidden="true"></div>
+    <blockquote class="film__quote">
+      <p>“Every great home deserves a final chapter <em>worthy of its first.</em>”</p>
+      <cite>— The Atelier's founding principle</cite>
+    </blockquote>
+  </section>
+
+  <!-- ============ THE COLLECTION ============ -->
+  <section class="collection" id="collection">
+    <div class="section-index"><span>03</span><span>The Collection</span></div>
+    <div class="collection__head">
+      <p class="overline collection__over reveal-up">Six residences · 2023—2025 · Addresses withheld</p>
+      <h2 class="collection__title reveal-up">Recently<br><em>retired.</em></h2>
+      <p class="collection__note reveal-up">A selection of residences placed by the atelier. Addresses withheld; results, not.
+        <span class="collection__hint">Hover a residence</span>
+      </p>
+    </div>
+
+    <div class="collection__preview" id="cPreview" aria-hidden="true"><img id="cPreviewImg" src="assets/img/estate-obsidian.webp" alt=""></div>
+
+    <ul class="listings" id="listings">
+      <li class="listing" data-img="assets/img/estate-obsidian.webp">
+        <span class="listing__idx">01</span>
+        <span class="listing__name">Obsidian House</span>
+        <span class="listing__loc">Bel-Air, California</span>
+        <span class="listing__spec">7 bd · 11 ba · 1.9 ac</span>
+        <span class="listing__result"><b>$24.5M</b><i>+21% over guide</i></span>
+      </li>
+      <li class="listing" data-img="assets/img/estate-caustic.webp">
+        <span class="listing__idx">02</span>
+        <span class="listing__name">The Glass Pavilion</span>
+        <span class="listing__loc">Carbon Beach, Malibu</span>
+        <span class="listing__spec">5 bd · 8 ba · oceanfront</span>
+        <span class="listing__result"><b>$42.0M</b><i>off-market</i></span>
+      </li>
+      <li class="listing" data-img="assets/img/estate-gold.webp">
+        <span class="listing__idx">03</span>
+        <span class="listing__name">The Gold Room</span>
+        <span class="listing__loc">Red Mountain, Aspen</span>
+        <span class="listing__spec">6 bd · 9 ba · ski-in</span>
+        <span class="listing__result"><b>$31.2M</b><i>+17% over guide</i></span>
+      </li>
+      <li class="listing" data-img="assets/img/estate-silk.webp">
+        <span class="listing__idx">04</span>
+        <span class="listing__name">Maison Bordeaux</span>
+        <span class="listing__loc">7ᵉ Arrondissement, Paris</span>
+        <span class="listing__spec">Hôtel particulier · 1,100 m²</span>
+        <span class="listing__result"><b>€27.0M</b><i>private treaty</i></span>
+      </li>
+      <li class="listing" data-img="assets/img/estate-travertine.webp">
+        <span class="listing__idx">05</span>
+        <span class="listing__name">Villa Travertine</span>
+        <span class="listing__loc">Montecito, California</span>
+        <span class="listing__spec">8 bd · 10 ba · 3.4 ac</span>
+        <span class="listing__result"><b>$18.9M</b><i>+14% over guide</i></span>
+      </li>
+      <li class="listing" data-img="assets/img/estate-topo.webp">
+        <span class="listing__idx">06</span>
+        <span class="listing__name">The Cartographer's Estate</span>
+        <span class="listing__loc">Starwood, Aspen</span>
+        <span class="listing__spec">9 bd · 12 ba · 6.1 ac</span>
+        <span class="listing__result"><b>$36.7M</b><i>record, zip 81611</i></span>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ============ TESTIMONIAL ============ -->
+  <section class="testimonial">
+    <div class="testimonial__inner">
+      <p class="testimonial__quote reveal-up">“They didn't sell my house. They <em>retired</em> it —
+        at a number I still cannot quite believe, to a buyer I never had to meet twice.”</p>
+      <div class="testimonial__by reveal-up">
+        <span class="testimonial__name">A vendor</span>
+        <span class="testimonial__role">Holmby Hills · residence placed at $31.2M</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ENQUIRE ============ -->
+  <section class="enquire" id="enquire">
+    <div class="enquire__glow" aria-hidden="true"></div>
+    <div class="enquire__grid">
+      <div class="enquire__left">
+        <p class="overline reveal-up">The first conversation</p>
+        <h2 class="enquire__title reveal-up">Request a private<br><em>valuation.</em></h2>
+        <p class="enquire__body reveal-up">Tell us about the residence you intend to sell. We reply personally,
+          in confidence, within two business days — with an honest view of the number your home can command and
+          the story we would tell to reach it.</p>
+        <div class="enquire__contacts reveal-up">
+          <a href="mailto:atelier@provenance.estate" data-cursor="mail">atelier@provenance.estate</a>
+          <a href="tel:+13105550142">+1 310 555 0142</a>
+        </div>
+      </div>
+      <form class="enquire__form" id="enquireForm" novalidate>
+        <div class="field"><label>Your name</label><input type="text" name="name" autocomplete="name" placeholder="Full name"></div>
+        <div class="field"><label>The residence</label><input type="text" name="residence" placeholder="City & neighbourhood"></div>
+        <div class="field"><label>Intended guide</label>
+          <div class="select"><select name="guide">
+            <option>Select a range</option>
+            <option>$5M – $10M</option><option>$10M – $20M</option>
+            <option>$20M – $40M</option><option>$40M+</option>
+          </select></div>
+        </div>
+        <div class="field"><label>A line about the home</label><textarea name="note" rows="2" placeholder="What makes it singular?"></textarea></div>
+        <button type="submit" class="btn btn--gold btn--wide magnetic" data-cursor="send"><span>Send in confidence</span></button>
+        <p class="enquire__fine" id="formMsg">By enquiring you agree to a private, no-obligation conversation.</p>
+      </form>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="foot">
+  <div class="foot__top">
+    <a class="foot__brand" href="#top" data-cursor="home">
+      <svg viewBox="0 0 100 100" class="nav__seal"><circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M38 30 L38 72 M38 30 L57 30 Q68 30 68 42 Q68 54 57 54 L38 54" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+      <span>Provenance</span>
+    </a>
+    <p class="foot__line">A private estate atelier for sellers who intend to set the record, not meet it.</p>
+  </div>
+  <div class="foot__cols">
+    <div><h4>Ateliers</h4><p>Los Angeles</p><p>Aspen</p><p>Paris</p></div>
+    <div><h4>Practice</h4><p><a href="#manifesto">The Atelier</a></p><p><a href="#method">The Method</a></p><p><a href="#collection">The Collection</a></p></div>
+    <div><h4>Contact</h4><p><a href="mailto:atelier@provenance.estate">atelier@provenance.estate</a></p><p><a href="tel:+13105550142">+1 310 555 0142</a></p></div>
+    <div><h4>Discretion</h4><p>By appointment</p><p>NDA on request</p><p>Members, WPO</p></div>
+  </div>
+  <div class="foot__base">
+    <span>© <span id="yr">2026</span> Provenance Estate Atelier. All rights reserved.</span>
+    <span class="foot__made">Design, imagery & motion generated in-house · Fraunces / Archivo / Space Mono</span>
+  </div>
+</footer>
+
+<script src="js/vendor/lenis.min.js"></script>
+<script src="js/vendor/gsap.min.js"></script>
+<script src="js/vendor/ScrollTrigger.min.js"></script>
+<script src="js/vendor/CustomEase.min.js"></script>
+<script src="js/hero-gl.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

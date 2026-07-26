@@ -1,0 +1,19 @@
+{
+  "name": "provenance-estate-atelier",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PROVENANCE — private estate atelier, luxury seller-focused site",
+  "type": "module",
+  "scripts": {
+    "assets": "node tools/gen-assets.mjs",
+    "video": "node tools/gen-video.mjs",
+    "shots": "node tools/screenshot.mjs"
+  },
+  "dependencies": {
+    "gsap": "^3.15.0",
+    "lenis": "^1.3.25",
+    "playwright-core": "^1.62.0",
+    "sharp": "^0.35.3",
+    "three": "^0.185.1"
+  }
+}

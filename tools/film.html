@@ -1,0 +1,94 @@
+<!doctype html><html><head><meta charset="utf8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head><body>
+<canvas id="c"></canvas>
+<script id="vert" type="x-shader">attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}</script>
+<script>
+const params=new URLSearchParams(location.search);
+const W=+(params.get('w')||1440), H=+(params.get('h')||810);
+const cv=document.getElementById('c'); cv.width=W; cv.height=H;
+const gl=cv.getContext('webgl',{preserveDrawingBuffer:true,antialias:true});
+const frag=`precision highp float;
+uniform vec2 uRes; uniform float uPhase;
+vec3 hash3(vec3 p){p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6)));return -1.+2.*fract(sin(p)*43758.5453);}
+float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);vec3 u=f*f*(3.-2.*f);vec2 e=vec2(0.,1.);
+ float a=dot(hash3(i+e.xxx),f-e.xxx),b=dot(hash3(i+e.yxx),f-e.yxx),c=dot(hash3(i+e.xyx),f-e.xyx),d=dot(hash3(i+e.yyx),f-e.yyx);
+ float A=dot(hash3(i+e.xxy),f-e.xxy),B=dot(hash3(i+e.yxy),f-e.yxy),C=dot(hash3(i+e.xyy),f-e.xyy),D=dot(hash3(i+e.yyy),f-e.yyy);
+ return mix(mix(mix(a,b,u.x),mix(c,d,u.x),u.y),mix(mix(A,B,u.x),mix(C,D,u.x),u.y),u.z);}
+float fbm(vec3 p){float s=0.,a=.5;mat2 m=mat2(.8,.6,-.6,.8);for(int i=0;i<6;i++){s+=a*vnoise(p);p.xy=m*p.xy*2.02;p.z=p.z*2.02+.1;a*=.5;}return s;}
+float ridged(vec3 p){float s=0.,a=.5;for(int i=0;i<6;i++){float n=1.-abs(vnoise(p));n*=n;s+=a*n;p*=2.03;a*=.5;}return s;}
+float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+
+// LIGHTFALL ON OBSIDIAN MARBLE — a soft gold light slowly orbits; gold veins glint as it passes.
+vec3 render(vec2 uv){
+  vec2 p=(uv-0.5); p.x*=uRes.x/uRes.y;
+  float a=uPhase*6.2831853;
+  vec3 gold=vec3(1.0,0.70,0.28);
+
+  // --- static marble field (dark obsidian body + delicate gold vein isolines) ---
+  vec3 q=vec3(p*1.9, 3.0);
+  vec3 w=vec3(fbm(q+vec3(0.,0.,1.7)),fbm(q+vec3(5.2,1.3,9.2)),fbm(q+vec3(2.1,8.3,0.4)));
+  q.xy+=1.1*w.xy; q.z+=0.4*w.z;
+  float body=fbm(q*0.85);
+  vec3 col=mix(vec3(0.010,0.010,0.014), vec3(0.055,0.052,0.060), smoothstep(-0.5,0.55,body));
+  col=mix(col, vec3(0.006,0.006,0.008), smoothstep(0.25,0.85,fbm(q*1.9+3.0))*0.7);
+  float rn=ridged(q*1.2+vec3(0.,0.,3.0));
+  float vein=smoothstep(0.020,0.0, abs(rn-0.72));
+  float rn2=ridged(q*2.4+vec3(4.,1.,2.));
+  vein=clamp(vein+smoothstep(0.011,0.0,abs(rn2-0.80))*0.6, 0., 1.);
+
+  // --- orbiting soft light ---
+  vec2 lp=vec2(0.30*cos(a), 0.20*sin(a)); lp.x*=uRes.x/uRes.y;
+  float d=length(p-lp);
+  float pool=exp(-d*d*2.3);                 // soft radial glow
+  float pool2=exp(-d*d*7.0);                // tight core
+
+  // base stone lit by the pool
+  col+= vec3(0.10,0.075,0.045)*pool*0.9;
+  col+= vec3(0.16,0.12,0.07)*pool2;
+
+  // veins: nearly dark everywhere, brilliant where the light passes (reveal)
+  float glint=pow(pool,1.4)*1.35 + pool2*1.9;
+  col=mix(col, gold, vein*clamp(0.09+glint,0.,1.)*0.88);
+  col+=gold*vein*(0.05+glint)*0.4;
+
+  // faint second, slower counter-light for depth
+  vec2 lp2=vec2(0.26*cos(-a*0.6+2.0),0.16*sin(-a*0.6+2.0)); lp2.x*=uRes.x/uRes.y;
+  float d2=length(p-lp2); float pool3=exp(-d2*d2*3.0);
+  col+=vec3(0.06,0.045,0.028)*pool3*0.6;
+  col=mix(col,gold,vein*pow(pool3,1.5)*0.5);
+
+  // drifting dust motes (small, soft, round)
+  for(int i=0;i<5;i++){
+    float fi=float(i);
+    vec2 mc=vec2(h1(vec2(fi,1.))-0.5, h1(vec2(fi,2.))-0.5)*1.4;
+    mc+=0.05*vec2(cos(a+fi*1.7), sin(a*1.1+fi));
+    float md=length(p-mc);
+    col+=gold*exp(-md*md*900.0)*0.6*pool;
+  }
+
+  // grain (subtle) + vignette + top light gradient
+  col+=(h1(uv*uRes.xy+uPhase*13.0)-0.5)*0.008;
+  col*=mix(0.42,1.0,smoothstep(1.35,0.1,length(p*1.05)));
+  col*=mix(1.04,0.9,uv.y);
+  col=mix(col,col*col*(3.-2.*col),0.26);
+  col=max(col,0.0);
+  // warm cinematic grade to match the hero
+  col*=vec3(1.05,0.94,0.80);
+  float lm=dot(col,vec3(0.38,0.5,0.12));
+  col.r+=smoothstep(0.35,0.95,lm)*0.10;
+  col.g=min(col.g, col.r*0.74);   // amber-gold hue lock (no green)
+  col.b=min(col.b, col.g*0.36);
+  return clamp(col,0.,1.);
+}
+void main(){vec2 uv=gl_FragCoord.xy/uRes.xy;gl_FragColor=vec4(render(uv),1.);}`;
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.error(gl.getShaderInfoLog(o));window.__err=gl.getShaderInfoLog(o);}return o;}
+const pr=gl.createProgram();
+gl.attachShader(pr,sh(gl.VERTEX_SHADER,document.getElementById('vert').textContent));
+gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,frag));gl.linkProgram(pr);gl.useProgram(pr);
+const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+gl.uniform2fv(gl.getUniformLocation(pr,'uRes'),[W,H]);
+const uP=gl.getUniformLocation(pr,'uPhase');
+window.draw=(ph)=>{gl.uniform1f(uP,ph);gl.viewport(0,0,W,H);gl.drawArrays(gl.TRIANGLES,0,3);gl.finish();};
+window.__ready=true; window.draw(0);
+</script></body></html>

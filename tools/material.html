@@ -1,0 +1,245 @@
+<!doctype html><html><head><meta charset="utf8"><style>
+html,body{margin:0;padding:0;background:#000;overflow:hidden}
+canvas{display:block}
+</style></head><body>
+<canvas id="c"></canvas>
+<script id="vert" type="x-shader">
+attribute vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }
+</script>
+
+<!-- ===================== SHARED NOISE LIB ===================== -->
+<script id="lib" type="x-shader">
+precision highp float;
+uniform vec2 uRes; uniform float uTime; uniform float uSeed;
+uniform vec3 uA; uniform vec3 uB; uniform vec3 uC; uniform float uScale; uniform float uWarp;
+
+// hash / value noise (Inigo Quilez style)
+vec3 hash3(vec3 p){
+  p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6)));
+  return -1.+2.*fract(sin(p)*43758.5453123);
+}
+float hash1(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+float vnoise(vec3 x){
+  vec3 i=floor(x), f=fract(x); vec3 u=f*f*(3.-2.*f);
+  vec2 e=vec2(0.,1.);
+  float a=dot(hash3(i+e.xxx),f-e.xxx), b=dot(hash3(i+e.yxx),f-e.yxx);
+  float c=dot(hash3(i+e.xyx),f-e.xyx), d=dot(hash3(i+e.yyx),f-e.yyx);
+  float A=dot(hash3(i+e.xxy),f-e.xxy), B=dot(hash3(i+e.yxy),f-e.yxy);
+  float C=dot(hash3(i+e.xyy),f-e.xyy), D=dot(hash3(i+e.yyy),f-e.yyy);
+  float x1=mix(mix(a,b,u.x),mix(c,d,u.x),u.y);
+  float x2=mix(mix(A,B,u.x),mix(C,D,u.x),u.y);
+  return mix(x1,x2,u.z);
+}
+float fbm(vec3 p){
+  float s=0.,a=0.5; mat2 m=mat2(0.8,0.6,-0.6,0.8);
+  for(int i=0;i<6;i++){ s+=a*vnoise(p); p.xy=m*p.xy*2.02; p.z=p.z*2.02+0.13; a*=0.5; }
+  return s;
+}
+float ridged(vec3 p){
+  float s=0.,a=0.5;
+  for(int i=0;i<6;i++){ float n=1.-abs(vnoise(p)); n*=n; s+=a*n; p*=2.03; a*=0.5; }
+  return s;
+}
+float aa(float edge,float x,float w){ return smoothstep(edge-w,edge+w,x); }
+vec3 tone(vec3 c){ c=max(vec3(0.),c); c=(c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14); return pow(c,vec3(1./2.2)); }
+</script>
+
+<script>
+const SH = {
+// ---------- MARBLE : deep obsidian stone, thin gold veins ----------
+marble:`
+vec3 render(vec2 uv){
+  vec2 p=(uv-0.5); p.x*=uRes.x/uRes.y; float sc=uScale;
+  vec3 q=vec3(p*sc, uSeed);
+  vec3 w=vec3(fbm(q+vec3(0.,0.,1.7)), fbm(q+vec3(5.2,1.3,9.2)), fbm(q+vec3(2.1,8.3,0.4)));
+  q.xy+=uWarp*w.xy; q.z+=uWarp*0.4*w.z;
+  float base=fbm(q*0.85);              // large tonal drift, ~[-0.6,0.6]
+  float cloud=fbm(q*1.9+vec3(3.));
+  // dark stone body: stay between uA (near black) and uB (deep charcoal)
+  vec3 col=mix(uA, uB, smoothstep(-0.45,0.55,base));
+  col=mix(col, uA*0.5, smoothstep(0.25,0.85,cloud)*0.7); // darker pockets
+  col+=(uB-uA)*0.4*smoothstep(0.1,0.9,fbm(q*3.5))*0.5;   // mid mottle
+  // THIN gold veins: delicate isolines of a ridged field
+  float rn=ridged(q*1.2+vec3(0.,0.,3.0));
+  float vein=smoothstep(0.020,0.0, abs(rn-0.72));
+  float rn2=ridged(q*2.4+vec3(4.,1.,2.));
+  float hair=smoothstep(0.011,0.0, abs(rn2-0.80))*0.6;
+  vein=clamp(vein+hair,0.,1.);
+  vec3 gold=uC;
+  col=mix(col, gold*0.9, vein*0.8);
+  col+=gold*vein*0.35;                 // vein glow
+  col+=(hash1(uv*uRes.xy)-0.5)*0.018;  // grain
+  col*=mix(1.05,0.9,uv.y);             // top light
+  col*=mix(0.6,1.0,smoothstep(1.3,0.15,length(p*1.05))); // vignette
+  return col;
+}`,
+
+// ---------- TRAVERTINE : warm limestone, horizontal strata ----------
+travertine:`
+vec3 render(vec2 uv){
+  vec2 p=(uv-0.5); p.x*=uRes.x/uRes.y;
+  vec3 q=vec3(p*uScale,uSeed);
+  vec3 w=vec3(fbm(q+2.3),fbm(q+7.1),0.); q.xy+=uWarp*0.5*w.xy;
+  float strata=fbm(vec3(q.x*0.35,q.y*2.6,q.z))*0.5+0.5;  // horizontal banding
+  float b=fbm(q*1.0)*0.5+0.5;
+  vec3 col=mix(uA,uB, b*0.6+strata*0.4);
+  col=mix(col, uB*1.06, smoothstep(0.35,0.85,strata));
+  // pores / holes (travertine signature) — sparse
+  float pore=ridged(q*4.2+vec3(1.,2.,0.));
+  col=mix(col, uA*0.85, smoothstep(0.90,0.98,pore)*0.5);
+  col+=uC*smoothstep(0.55,0.95,strata)*0.05;   // faint warm veins
+  col=mix(col, uB, smoothstep(0.3,0.9,strata)*0.15); // soften toward warm light
+  col+=(hash1(uv*uRes.xy)-0.5)*0.02;
+  col*=mix(1.05,0.9,uv.y);
+  col*=mix(0.78,1.0,smoothstep(1.25,0.2,length(p)));
+  return col;
+}`,
+
+// ---------- LIQUID GOLD : molten metal via luminance->gold ramp ----------
+gold:`
+vec3 goldRamp(float t, vec3 a, vec3 b, vec3 c){
+  // a=deep brown shadow, b=gold, c=pale highlight
+  vec3 mid=mix(a,b,0.55);
+  if(t<0.35) return mix(a, mid, t/0.35);
+  if(t<0.72) return mix(mid, b, (t-0.35)/0.37);
+  return mix(b, c, (t-0.72)/0.28);
+}
+vec3 render(vec2 uv){
+  vec2 p=(uv-0.5); p.x*=uRes.x/uRes.y;
+  vec3 q=vec3(p*uScale, uSeed+uTime*0.05);
+  vec3 w=vec3(fbm(q+vec3(0.,0.,uTime*0.10)),fbm(q+vec3(3.,1.,uTime*0.07)),0.);
+  q.xy+=uWarp*w.xy;
+  float h=fbm(q*1.15);
+  float dx=fbm(q*1.15+vec3(0.015,0.,0.))-h;
+  float dy=fbm(q*1.15+vec3(0.,0.015,0.))-h;
+  vec3 N=normalize(vec3(-dx*60.,-dy*60.,1.));
+  vec3 L=normalize(vec3(0.35,0.75,0.55));
+  vec3 Hh=normalize(L+vec3(0.,0.,1.));
+  float diff=clamp(dot(N,L),0.,1.);
+  float spec=pow(clamp(dot(N,Hh),0.,1.),46.0);
+  float streak=pow(clamp(1.-abs(dx*90.),0.,1.),4.0);
+  // single scalar luminance -> guarantees pure gold hue, no cyan
+  float t=clamp(diff*0.82 + spec*0.9 + streak*0.18, 0.0, 1.0);
+  vec3 col=goldRamp(t, uA, uB, uC);
+  col*=mix(1.06,0.86,uv.y);
+  col*=mix(0.74,1.05,smoothstep(1.3,0.1,length(p)));
+  return col;
+}`,
+
+// ---------- CAUSTIC LIGHT : warm light network on near-black ----------
+caustic:`
+vec3 render(vec2 uv){
+  vec2 p=(uv-0.5); p.x*=uRes.x/uRes.y;
+  float t=uTime*0.35+uSeed*8.0;
+  vec2 z=(uv-0.5)*uScale + 8.0;
+  float c=0.0; vec2 pp=z;
+  for(int n=0;n<7;n++){
+    float fn=float(n)+1.0;
+    pp += 0.28*vec2(sin(z.y*fn+t*0.7+fn), cos(z.x*fn+t*0.6+fn));
+    c += 0.11/(abs(sin(pp.x)*cos(pp.y))+0.07);
+  }
+  c=pow(clamp(c*0.15,0.,1.), 1.9);
+  vec3 col=uA;
+  col=mix(col, uB, smoothstep(0.05,0.6,c));
+  col+=uC*pow(c,2.2)*0.95;
+  // soft central light pool falloff (keeps edges dim but not black)
+  float pool=smoothstep(1.15,0.0,length(p*vec2(1.0,1.22)-vec2(0.0,-0.05)));
+  col*=mix(0.5,1.0,pool);
+  col*=mix(1.0,0.85,uv.y);
+  return col;
+}`,
+
+// ---------- SILK : deep bordeaux fabric with diagonal sheen ----------
+silk:`
+vec3 render(vec2 uv){
+  vec2 p=(uv-0.5); p.x*=uRes.x/uRes.y;
+  vec3 q=vec3(p*uScale,uSeed);
+  float drift=fbm(q*1.2)*2.4;
+  float folds=sin((q.x+q.y)*3.2 + drift);          // diagonal folds
+  float folds2=sin((q.x*0.6-q.y*1.4)*2.0 + fbm(q*0.7+3.0)*4.0);
+  float h=folds*0.55+folds2*0.35+fbm(q*2.2)*0.3;
+  float shade=clamp(h*0.5+0.5,0.,1.);
+  vec3 col=mix(uA, uB, smoothstep(0.15,0.9,shade));
+  // sheen highlight on fold crests
+  float crest=pow(clamp(folds*0.5+0.5,0.,1.),9.0);
+  col+=uC*crest*0.7;
+  float crest2=pow(clamp(folds2*0.5+0.5,0.,1.),12.0);
+  col+=uC*crest2*0.3;
+  col+=(hash1(uv*uRes.xy)-0.5)*0.012;
+  col*=mix(1.06,0.82,uv.y);
+  col*=mix(0.6,1.0,smoothstep(1.3,0.15,length(p)));
+  return col;
+}`,
+
+// ---------- TOPO : gold estate contour lines on obsidian ----------
+topo:`
+float contour(float e,float freq,float w){
+  float x=e*freq; float f=fract(x); float d=min(f,1.0-f); // 0 at each level
+  return 1.0-smoothstep(0.0, w, d);
+}
+vec3 render(vec2 uv){
+  vec2 p=(uv-0.5); p.x*=uRes.x/uRes.y;
+  vec3 q=vec3(p*uScale,uSeed);
+  float e=fbm(q*0.75)*0.5+0.5;
+  vec3 col=uA;                              // obsidian ground
+  float minor=contour(e,24.0,0.045);        // fine contours
+  float major=contour(e,24.0/5.0,0.040);    // index contours (every 5th)
+  col=mix(col, uB, minor*0.55);
+  col=mix(col, uC, major*0.9);
+  col+=uC*major*0.25;                        // faint glow on index lines
+  col*=mix(1.0,0.9,uv.y);
+  col*=mix(0.7,1.0,smoothstep(1.5,0.2,length(p)));
+  return col;
+}`
+};
+
+const params = new URLSearchParams(location.search);
+const name = params.get('m')||'marble';
+function col(q,d){ if(!params.get(q)) return d; return params.get(q).split(',').map(Number); }
+const U = {
+  scale:+(params.get('scale')||3.0),
+  warp:+(params.get('warp')||0.9),
+  seed:+(params.get('seed')||1.0),
+  time:+(params.get('time')||0.0),
+  a:col('a',[0.05,0.05,0.06]),
+  b:col('b',[0.6,0.6,0.62]),
+  c:col('c',[0.83,0.68,0.35])
+};
+
+const cv=document.getElementById('c');
+const W=+(params.get('w')||1200), H=+(params.get('h')||1500);
+cv.width=W; cv.height=H;
+const gl=cv.getContext('webgl',{preserveDrawingBuffer:true,antialias:true});
+const ext=gl.getExtension('OES_standard_derivatives');
+function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){console.error(gl.getShaderInfoLog(s));window.__err=gl.getShaderInfoLog(s);} return s;}
+const lib=document.getElementById('lib').textContent;
+const frag=`#extension GL_OES_standard_derivatives : enable
+`+lib+`
+${SH[name]}
+void main(){
+  vec2 uv=gl_FragCoord.xy/uRes.xy;
+  vec3 c=render(uv);
+  c=max(c,0.0);
+  // gentle filmic contrast that preserves deep blacks
+  c=mix(c, c*c*(3.0-2.0*c), 0.30);
+  c=pow(c, vec3(1.05));
+  // fine film grain
+  c+=(hash1(uv*uRes.xy+uSeed)-0.5)*0.012;
+  c=clamp(c,0.0,1.0);
+  gl_FragColor=vec4(c,1.);
+}`;
+const prog=gl.createProgram();
+gl.attachShader(prog,sh(gl.VERTEX_SHADER,document.getElementById('vert').textContent));
+gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,frag));
+gl.linkProgram(prog); gl.useProgram(prog);
+const buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const loc=gl.getAttribLocation(prog,'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+function set(n,v){const l=gl.getUniformLocation(prog,n); if(Array.isArray(v)){if(v.length==2)gl.uniform2fv(l,v);else gl.uniform3fv(l,v);}else gl.uniform1f(l,v);}
+set('uRes',[W,H]); set('uTime',U.time); set('uSeed',U.seed); set('uScale',U.scale); set('uWarp',U.warp);
+set('uA',U.a); set('uB',U.b); set('uC',U.c);
+gl.viewport(0,0,W,H); gl.drawArrays(gl.TRIANGLES,0,3);
+window.__ready=true;
+</script>
+</body></html>
