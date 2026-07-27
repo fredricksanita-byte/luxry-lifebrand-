@@ -5,6 +5,16 @@
   if (gsap && ST) gsap.registerPlugin(ST);
   document.getElementById('yr') && (document.getElementById('yr').textContent = new Date().getFullYear());
 
+  // Hard safety net (independent of preloader/boot/rAF): never leave the intro
+  // stuck. On a fast GPU the real animations finish first and this is a no-op.
+  setTimeout(function(){
+    try{
+      document.body.classList.remove('is-loading');
+      document.querySelectorAll('.hero__title .w').forEach(e=>{ e.style.transform='translateY(0)'; });
+      document.querySelectorAll('.hero .reveal-up').forEach(e=>{ e.style.opacity='1'; e.style.transform='none'; });
+    }catch(e){}
+  }, 3500);
+
   /* ---------------- Preloader ---------------- */
   function runPreloader(done){
     const pl = document.getElementById('preloader');
@@ -114,6 +124,8 @@
     const tl=gsap.timeline({delay:0.15});
     tl.to('.hero__title .w',{y:'0%',stagger:0.08,duration:1.1,ease:'power4.out'})
       .to('.hero .reveal-up',{opacity:1,y:0,stagger:0.12,duration:0.9,ease:'power3.out'},'-=0.7');
+    // safety net: if a heavy first frame starves rAF, never leave the hero hidden
+    setTimeout(()=>{ try{ gsap.set('.hero__title .w',{y:'0%'}); gsap.set('.hero .reveal-up',{opacity:1,y:0}); }catch(e){} }, 2600);
   }
 
   /* ---------------- Scroll reveals ---------------- */
