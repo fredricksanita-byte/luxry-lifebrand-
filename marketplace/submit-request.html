@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Post a Land Request</title>
+  <meta name="description" content="Farmers: tell landowners what land or storage you're looking for." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="index.html">Land<span>&amp;</span>Storage</a>
+      <nav class="nav">
+        <a href="index.html">Browse</a>
+        <a href="submit-listing.html">List land / storage</a>
+        <a class="cta" href="submit-request.html">Post a request</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap form-page">
+    <h1>Tell us what you're looking for</h1>
+    <p class="lead">Post a request and landowners can reach out as matching land and storage come up. Free. Fields marked <span class="req">*</span> are required.</p>
+
+    <form class="form" data-form="request" novalidate>
+      <div class="field">
+        <label for="title">Request title <span class="req">*</span></label>
+        <input id="title" name="title" type="text" maxlength="120" placeholder="e.g. Seeking 100+ tillable acres, corn/bean" required />
+      </div>
+
+      <fieldset>
+        <legend>Where</legend>
+        <div class="row">
+          <div class="field">
+            <label for="county">County <span class="req">*</span></label>
+            <input id="county" name="county" type="text" maxlength="80" placeholder="Story" required />
+          </div>
+          <div class="field">
+            <label for="state">State</label>
+            <input id="state" name="state" type="text" maxlength="40" placeholder="IA" />
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>What you need</legend>
+        <div class="field">
+          <label>Storage type</label>
+          <div class="checklist" data-storage-boxes></div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="acreage_min">Acreage — min</label>
+            <input id="acreage_min" name="acreage_min" type="number" min="0" step="1" placeholder="80" />
+          </div>
+          <div class="field">
+            <label for="acreage_max">Acreage — max</label>
+            <input id="acreage_max" name="acreage_max" type="number" min="0" step="1" placeholder="240" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="budget">Budget</label>
+          <div class="pricegrid">
+            <input id="budget" name="budget" type="number" min="0" step="1" placeholder="250" />
+            <select name="budget_unit" aria-label="Budget unit">
+              <option value="total">total</option>
+              <option value="per_acre">/ acre</option>
+              <option value="per_month">/ month</option>
+              <option value="per_bushel">/ bushel</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="description">Details</label>
+          <textarea id="description" name="description" maxlength="4000" placeholder="Timing, term length, operation type, must-haves…"></textarea>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Contact</legend>
+        <div class="row">
+          <div class="field">
+            <label for="contact_name">Name</label>
+            <input id="contact_name" name="contact_name" type="text" maxlength="120" />
+          </div>
+          <div class="field">
+            <label for="contact_phone">Phone</label>
+            <input id="contact_phone" name="contact_phone" type="tel" maxlength="40" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="contact_email">Email <span class="req">*</span></label>
+          <input id="contact_email" name="contact_email" type="email" maxlength="160" required />
+          <p class="hint">Landowners reach you here. We may also send you matches.</p>
+        </div>
+      </fieldset>
+
+      <button class="btn-primary" type="submit">Post request</button>
+      <p class="form-status" data-status role="status" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <span>© <span id="yr"></span> Land &amp; Storage Directory</span>
+      <span><a href="index.html">Back to directory</a></span>
+    </div>
+  </footer>
+
+  <script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+  <script type="module" src="js/forms.js"></script>
+</body>
+</html>

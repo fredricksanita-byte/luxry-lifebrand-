@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Land &amp; Storage Directory</title>
+  <meta name="description" content="Find and list farmland and grain storage — bins, flat storage, cropland leases and more, by county." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="index.html">Land<span>&amp;</span>Storage</a>
+      <nav class="nav">
+        <a href="index.html">Browse</a>
+        <a href="submit-listing.html">List land / storage</a>
+        <a class="cta" href="submit-request.html">Post a request</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <h1>Farmland &amp; grain storage, by county</h1>
+      <p>Landowners list open ground, bins, and storage space. Farmers post what they need. Browse below or add yours — free to list.</p>
+    </div>
+  </section>
+
+  <main class="wrap directory">
+    <aside class="filters">
+      <h2>Filter</h2>
+      <div class="field">
+        <label for="f-search">Keyword</label>
+        <input id="f-search" type="search" placeholder="bin, pasture, dryer…" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="f-county">County</label>
+        <select id="f-county"><option value="">All counties</option></select>
+      </div>
+      <div class="field">
+        <label>Acreage</label>
+        <div class="range">
+          <input id="f-acre-min" type="number" min="0" step="1" placeholder="min" aria-label="Minimum acreage" />
+          <span>–</span>
+          <input id="f-acre-max" type="number" min="0" step="1" placeholder="max" aria-label="Maximum acreage" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Storage type</label>
+        <div id="f-storage" class="checklist"></div>
+      </div>
+      <button id="f-reset" class="btn-reset" type="button">Clear filters</button>
+    </aside>
+
+    <section class="results">
+      <div class="results-head">
+        <span class="count" id="result-count">Loading…</span>
+      </div>
+      <div id="demo-note" class="demo-note" hidden>
+        Demo mode — showing sample listings. Add your Supabase keys in
+        <code>js/config.js</code> to go live.
+      </div>
+      <div id="grid" class="grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <span>© <span id="yr"></span> Land &amp; Storage Directory</span>
+      <span><a href="submit-listing.html">List land</a> · <a href="submit-request.html">Post a request</a></span>
+    </div>
+  </footer>
+
+  <script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+  <script type="module" src="js/directory.js"></script>
+</body>
+</html>

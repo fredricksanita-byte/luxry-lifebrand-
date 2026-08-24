@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>List Land or Storage</title>
+  <meta name="description" content="Landowners: list your farmland or grain storage. Free to post." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="index.html">Land<span>&amp;</span>Storage</a>
+      <nav class="nav">
+        <a href="index.html">Browse</a>
+        <a href="submit-listing.html">List land / storage</a>
+        <a class="cta" href="submit-request.html">Post a request</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap form-page">
+    <h1>List your land or storage</h1>
+    <p class="lead">Free to post. Fill in what applies — the more detail, the better the matches. Fields marked <span class="req">*</span> are required.</p>
+
+    <form class="form" data-form="listing" novalidate>
+      <div class="field">
+        <label for="title">Listing title <span class="req">*</span></label>
+        <input id="title" name="title" type="text" maxlength="120" placeholder="e.g. 18,000-bu grain bin site with dryer" required />
+      </div>
+
+      <fieldset>
+        <legend>Location</legend>
+        <div class="row">
+          <div class="field">
+            <label for="county">County <span class="req">*</span></label>
+            <input id="county" name="county" type="text" maxlength="80" placeholder="McLean" required />
+          </div>
+          <div class="field">
+            <label for="state">State</label>
+            <input id="state" name="state" type="text" maxlength="40" placeholder="IL" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="address">Address / parcel (kept private)</label>
+          <input id="address" name="address" type="text" maxlength="240" placeholder="Used only to verify ownership — never shown publicly" />
+          <p class="hint">We check this against public tax records before adding a Verified badge. It is not published.</p>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>What you're offering</legend>
+        <div class="field">
+          <label>Storage type</label>
+          <div class="checklist" data-storage-boxes></div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="acreage">Acreage</label>
+            <input id="acreage" name="acreage" type="number" min="0" step="0.1" placeholder="120" />
+          </div>
+          <div class="field">
+            <label for="price">Price</label>
+            <div class="pricegrid">
+              <input id="price" name="price" type="number" min="0" step="1" placeholder="950" />
+              <select name="price_unit" aria-label="Price unit">
+                <option value="total">total</option>
+                <option value="per_acre">/ acre</option>
+                <option value="per_month">/ month</option>
+                <option value="per_bushel">/ bushel</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="description">Description</label>
+          <textarea id="description" name="description" maxlength="4000" placeholder="Capacity, aeration, road/rail access, availability window, terms…"></textarea>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Contact</legend>
+        <div class="row">
+          <div class="field">
+            <label for="contact_name">Name</label>
+            <input id="contact_name" name="contact_name" type="text" maxlength="120" />
+          </div>
+          <div class="field">
+            <label for="contact_phone">Phone</label>
+            <input id="contact_phone" name="contact_phone" type="tel" maxlength="40" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="contact_email">Email <span class="req">*</span></label>
+          <input id="contact_email" name="contact_email" type="email" maxlength="160" required />
+          <p class="hint">Inquiries come to this address. We may also send you occasional matches.</p>
+        </div>
+      </fieldset>
+
+      <button class="btn-primary" type="submit">Post listing</button>
+      <p class="form-status" data-status role="status" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <span>© <span id="yr"></span> Land &amp; Storage Directory</span>
+      <span><a href="index.html">Back to directory</a></span>
+    </div>
+  </footer>
+
+  <script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+  <script type="module" src="js/forms.js"></script>
+</body>
+</html>
