@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>List Land or Storage</title>
+  <title>List NJ Land or Storage</title>
   <meta name="description" content="Landowners: list your farmland or grain storage. Free to post." />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="css/app.css" />
@@ -27,7 +27,7 @@
     <form class="form" data-form="listing" novalidate>
       <div class="field">
         <label for="title">Listing title <span class="req">*</span></label>
-        <input id="title" name="title" type="text" maxlength="120" placeholder="e.g. 18,000-bu grain bin site with dryer" required />
+        <input id="title" name="title" type="text" maxlength="120" placeholder="e.g. Refrigerated produce cold storage near Vineland" required />
       </div>
 
       <fieldset>
@@ -35,11 +35,11 @@
         <div class="row">
           <div class="field">
             <label for="county">County <span class="req">*</span></label>
-            <input id="county" name="county" type="text" maxlength="80" placeholder="McLean" required />
+            <input id="county" name="county" type="text" maxlength="80" placeholder="Cumberland" required />
           </div>
           <div class="field">
             <label for="state">State</label>
-            <input id="state" name="state" type="text" maxlength="40" placeholder="IL" />
+            <input id="state" name="state" type="text" maxlength="40" value="NJ" />
           </div>
         </div>
         <div class="field">
@@ -105,7 +105,7 @@
 
   <footer class="site-foot">
     <div class="wrap">
-      <span>© <span id="yr"></span> Land &amp; Storage Directory</span>
+      <span>© <span id="yr"></span> New Jersey Land &amp; Storage Directory</span>
       <span><a href="index.html">Back to directory</a></span>
     </div>
   </footer>
