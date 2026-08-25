@@ -83,14 +83,40 @@ saves.
 
 ### 4. Deploy (Vercel)
 
+> **Set the Root Directory to `marketplace`.** This is the one setting that
+> matters. The app lives in a subfolder and the repo root is an unrelated site
+> with heavy build dependencies — if you deploy from the root you get a 404 (no
+> `index.html` at the root) or a failed build (Vercel installs the root
+> `package.json`). Pointing Vercel at `marketplace/` gives it a plain static
+> site plus the `api/` function, and it works even before you add Supabase keys.
+
+**Vercel dashboard:** New Project → import this repo →
+**Root Directory → Edit → select `marketplace`** → Framework Preset **Other** →
+Deploy. Add `GHL_WEBHOOK_URL` (and optionally your Supabase vars) under
+**Settings → Environment Variables**.
+
+**Vercel CLI:**
+
 ```bash
 npm i -g vercel
-cd marketplace
-vercel            # follow prompts; set root directory to marketplace/
+cd marketplace          # run from inside the folder so it becomes the root
+vercel
 ```
 
-`api/lead-webhook.js` deploys automatically as a serverless function. Netlify
-works too — move the function to `netlify/functions/` and set the same env var.
+`api/lead-webhook.js` deploys automatically as a serverless function.
+
+**Netlify:** set **Base directory** to `marketplace`, leave the build command
+empty, set the publish directory to `.`, and move `api/lead-webhook.js` to
+`netlify/functions/` (same env var).
+
+#### If the deployed page is blank or 404s
+- **404 at the root URL** → Root/Base Directory isn't set to `marketplace`.
+- **Build failed** → same cause: Vercel is building the repo root. Set the root
+  directory, or set Framework Preset to **Other** with an empty build command.
+- **Grid is empty but page loads** → you added Supabase keys but the tables are
+  empty or RLS isn't applied. Re-run `db/schema.sql`. With *no* keys the page
+  shows the sample listings (demo mode), so an empty grid means it reached the
+  database and found nothing live.
 
 ## Admin: moderation, tiers, verification
 
