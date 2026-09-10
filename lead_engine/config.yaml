@@ -1,0 +1,93 @@
+# =============================================================================
+# Real Estate AI Lead Follow-Up Engine — Configuration
+# =============================================================================
+# Edit these values to change how leads are scored and prioritized.
+# No code changes are required. All values are read at runtime.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Intent score weights (points added/subtracted). Final score is capped 1-10.
+# -----------------------------------------------------------------------------
+intent_weights:
+  base: 0                     # starting point; signals below are added to this
+  recent_inquiry: 2          # inquiry within `recent_inquiry_days`
+  recent_response: 2         # lead responded within `recent_response_days`
+  requested_showing: 3       # asked for a showing / tour
+  explicit_timeframe: 2      # stated buying/selling timeframe
+  financing_info: 1          # financing status / pre-approval on file
+  property_specific: 2       # interested in a specific property
+  recent_engagement: 1       # any contact activity within `recent_engagement_days`
+  no_response_30: -1         # no contact for 30+ days
+  no_response_90: -2         # no contact for 90+ days
+  old_incomplete: -1         # very old lead with sparse information
+
+# -----------------------------------------------------------------------------
+# Opportunity score. Estimate only — labeled as such in the UI.
+# Value tiers are matched against the parsed high end of the price range.
+# -----------------------------------------------------------------------------
+opportunity:
+  base_score: 4              # starting point before adjustments
+  seller_bonus: 2            # sellers typically = listing + higher control
+  investor_bonus: 1          # investors transact more often
+  buyer_bonus: 0
+  timeframe_soon_bonus: 2    # timeframe within `near_term_days`
+  timeframe_mid_bonus: 1     # timeframe within `mid_term_days`
+  completeness_bonus: 1      # record has most key fields populated
+  value_tiers:               # price (high end) -> points
+    - { min: 1500000, points: 3 }
+    - { min: 750000,  points: 2 }
+    - { min: 350000,  points: 1 }
+    - { min: 0,       points: 0 }
+
+# -----------------------------------------------------------------------------
+# Priority thresholds (based on intent score).
+# A = immediate, B = within 7 days, C = nurture, D = low/no-action.
+# -----------------------------------------------------------------------------
+priority_thresholds:
+  A_min_intent: 8            # intent >= 8  -> A
+  B_min_intent: 6            # intent 6-7   -> B
+  C_min_intent: 3            # intent 3-5   -> C
+  # intent <= 2 -> D
+
+# -----------------------------------------------------------------------------
+# Inactivity / recency windows (in days).
+# -----------------------------------------------------------------------------
+windows:
+  recent_inquiry_days: 14
+  recent_response_days: 14
+  recent_engagement_days: 21
+  near_term_days: 45         # "soon" timeframe threshold
+  mid_term_days: 120         # "mid-term" timeframe threshold
+  dormant_days: 45           # no contact this long = candidate for reactivation
+  stale_days: 180            # older than this + sparse = "old/incomplete"
+
+# -----------------------------------------------------------------------------
+# Follow-up windows (days from today) used to set recommended follow-up dates.
+# -----------------------------------------------------------------------------
+follow_up_windows:
+  A_days: 0                  # today
+  B_days: 3
+  C_days: 14
+  D_days: 30
+
+# -----------------------------------------------------------------------------
+# Report sizing.
+# -----------------------------------------------------------------------------
+report:
+  top_opportunities: 25
+  reactivation_count: 15
+
+# -----------------------------------------------------------------------------
+# Statuses that mean "do not contact / closed / dead". Case-insensitive match.
+# -----------------------------------------------------------------------------
+do_not_contact_statuses:
+  - closed
+  - lost
+  - dead
+  - invalid
+  - do not contact
+  - do-not-contact
+  - dnc
+  - unsubscribed
+  - opted out
+  - opted-out
